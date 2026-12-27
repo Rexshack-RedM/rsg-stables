@@ -2,6 +2,11 @@
 
 All notable changes to rsg-stables. Newest first.
 
+## 3.7.4
+
+### Removed
+- Old horse stats dialog (Lua, HTML, CSS and JS) that nothing opened any more.
+
 ## 3.7.3
 
 ### Added

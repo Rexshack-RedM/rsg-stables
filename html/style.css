@@ -535,9 +535,6 @@ html, body {
 
 /* ============ Horse stats bars ============ */
 
-.stats-card {
-  width: 380px;
-}
 
 .stats-list {
   display: flex;

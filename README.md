@@ -270,7 +270,7 @@ Ride an unowned (wild or stolen) horse to a fence NPC from `Config.HorseFence.lo
 
 ## Changelog
 
-**3.7.3**
+**3.7.4**
 - Water Horse can draw from an `rsg-canteen` canteen (one use per watering) when no bucket is available (`canteen = true` in `Config.HorseDrinkItems`).
 
 **3.7.2**

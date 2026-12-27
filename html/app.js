@@ -18,7 +18,6 @@
     "ui_confirm": "Confirm",
     "ui_notice": "Notice",
     "ui_understood": "Understood",
-    "ui_horse_stats": "Horse Stats",
     "ui_coat_main": "Coat Colour",
     "ui_coat_markings": "Markings",
     "ui_coat_nose": "Nose",
@@ -63,10 +62,6 @@
   const alertCancelBtn = document.getElementById('alertCancelBtn');
   let alertIsConfirm = false;
 
-  const statsModal = document.getElementById('statsModal');
-  const statsHeader = document.getElementById('statsHeader');
-  const statsList = document.getElementById('statsList');
-  const statsOkBtn = document.getElementById('statsOkBtn');
 
   const tackPickerEl = document.getElementById('tackPicker');
   const tackCategoryDotsEl = document.getElementById('tackCategoryDots');
@@ -119,7 +114,6 @@
     panelEl.classList.add('hidden');
     inputModal.classList.add('hidden');
     alertModal.classList.add('hidden');
-    statsModal.classList.add('hidden');
     tackPickerEl.classList.add('hidden');
     coatPickerEl.classList.add('hidden');
     panelHintEl.classList.add('hidden');
@@ -129,7 +123,6 @@
   function closeModals() {
     inputModal.classList.add('hidden');
     alertModal.classList.add('hidden');
-    statsModal.classList.add('hidden');
   }
 
   function renderScreen(screen) {
@@ -473,62 +466,11 @@
     post('alertClose', { confirmed: alertIsConfirm && confirmed === true });
   }
 
-  // data = { header, stats: [{ label, value (0-100), suffix }] }. Renders each stat as a
-  // labelled progress bar instead of a plain-text percentage, colour-coded green/amber/red by
-  // how full it is so a glance at Horse Stats tells you what needs attention.
+  // colour of a stat bar by how full it is
   function barColorClass(value) {
     if (value <= 20) return 'stat-bad';
     if (value <= 50) return 'stat-warn';
     return 'stat-good';
-  }
-
-  function showStatsDialog(data) {
-    showApp();
-    closeModals();
-    statsHeader.textContent = data.header || t('ui_horse_stats');
-
-    statsList.innerHTML = '';
-    (data.stats || []).forEach((stat) => {
-      const value = Math.max(0, Math.min(100, Number(stat.value) || 0));
-
-      const row = document.createElement('div');
-      row.className = 'stat-row';
-
-      const top = document.createElement('div');
-      top.className = 'stat-row-top';
-
-      const label = document.createElement('span');
-      label.className = 'stat-label';
-      label.textContent = stat.label || '';
-      top.appendChild(label);
-
-      const val = document.createElement('span');
-      val.className = 'stat-value';
-      val.textContent = `${Math.round(value)}${stat.suffix || '%'}`;
-      top.appendChild(val);
-
-      row.appendChild(top);
-
-      const track = document.createElement('div');
-      track.className = 'stat-bar-track';
-
-      const fill = document.createElement('div');
-      fill.className = `stat-bar-fill ${barColorClass(value)}`;
-      fill.style.width = `${value}%`;
-      track.appendChild(fill);
-
-      row.appendChild(track);
-      statsList.appendChild(row);
-    });
-
-    statsModal.classList.remove('hidden');
-    setTimeout(() => statsOkBtn.focus(), 30);
-  }
-
-  function closeStats() {
-    if (statsModal.classList.contains('hidden')) return;
-    statsModal.classList.add('hidden');
-    post('statsClose', {});
   }
 
   inputSubmitBtn.addEventListener('click', submitInput);
@@ -540,7 +482,6 @@
 
   alertOkBtn.addEventListener('click', () => closeAlert(true));
   alertCancelBtn.addEventListener('click', () => closeAlert(false));
-  statsOkBtn.addEventListener('click', closeStats);
   closeBtn.addEventListener('click', () => post('close', {}));
 
   document.addEventListener('keydown', (e) => {
@@ -549,8 +490,6 @@
         cancelInput();
       } else if (!alertModal.classList.contains('hidden')) {
         closeAlert();
-      } else if (!statsModal.classList.contains('hidden')) {
-        closeStats();
       } else if (!panelEl.classList.contains('hidden')) {
         post('close', {});
       }
@@ -648,9 +587,6 @@
         break;
       case 'alertDialog':
         showAlertDialog(data);
-        break;
-      case 'statsDialog':
-        showStatsDialog(data);
         break;
       case 'hide':
         hideAll();

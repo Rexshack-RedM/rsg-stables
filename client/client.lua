@@ -24,7 +24,6 @@ end)
 local horseBlip = nil
 local pendingHorse = nil -- horse that is 'out' in the DB but has no entity (fled, or restored after relog); whistle recalls it
 local recallPendingHorse
-local NuiStatsDialog
 local CARE_COOLDOWN = 60000 -- ms; mirrors server.lua's CARE_COOLDOWN (client-side cooldown is UX only, server enforces the real limit)
 local HORSE_TARGETS = { 'rsg_stables_feed', 'rsg_stables_water', 'rsg_stables_brush', 'rsg_stables_stats', 'rsg_stables_store', 'rsg_stables_flee', 'rsg_stables_inventory', 'rsg_stables_actions', 'rsg_stables_calm' }
 
@@ -1681,7 +1680,7 @@ local currentCoatHandlers = nil
 
 -- UI (NUI) strings are sent to the page from locales/*.json (ui_* keys)
 local nuiLocaleSent = false
-local UI_LOCALE_KEYS = { 'ui_stable', 'ui_back', 'ui_close', 'ui_prev_style', 'ui_next_style', 'ui_tack_hint', 'ui_rotate_zoom_hint', 'ui_total_spend', 'ui_insufficient_funds', 'ui_prev_category', 'ui_next_category', 'ui_review_apply', 'ui_input', 'ui_cancel', 'ui_confirm', 'ui_notice', 'ui_understood', 'ui_horse_stats', 'ui_coat_main', 'ui_coat_markings', 'ui_coat_nose', 'ui_coat_mane', 'ui_coat_tail', 'ui_coat_none', 'ui_coat_default', 'ui_coat_presets', 'ui_coat_apply', 'ui_coat_reset', 'ui_coat_no_change' }
+local UI_LOCALE_KEYS = { 'ui_stable', 'ui_back', 'ui_close', 'ui_prev_style', 'ui_next_style', 'ui_tack_hint', 'ui_rotate_zoom_hint', 'ui_total_spend', 'ui_insufficient_funds', 'ui_prev_category', 'ui_next_category', 'ui_review_apply', 'ui_input', 'ui_cancel', 'ui_confirm', 'ui_notice', 'ui_understood', 'ui_coat_main', 'ui_coat_markings', 'ui_coat_nose', 'ui_coat_mane', 'ui_coat_tail', 'ui_coat_none', 'ui_coat_default', 'ui_coat_presets', 'ui_coat_apply', 'ui_coat_reset', 'ui_coat_no_change' }
 
 local function SendNuiLocale()
     if nuiLocaleSent then return end
@@ -1814,11 +1813,6 @@ function ClaimWildHorse(stable)
     end)
 end
 
-NuiStatsDialog = function(header, stats, onClose)
-    OpenNUI()
-    pendingAlertClose = onClose
-    SendNUIMessage({ action = 'statsDialog', header = header, stats = stats })
-end
 
 local function NuiTackPicker(data)
     currentHandlers = {}
@@ -1911,14 +1905,6 @@ RegisterNUICallback('alertClose', function(data, cb)
     pendingConfirm = nil
     CloseNUI()
     if confirm then confirm:resolve(data and data.confirmed == true) end
-    if fn then fn() end
-    cb('ok')
-end)
-
-RegisterNUICallback('statsClose', function(data, cb)
-    local fn = pendingAlertClose
-    pendingAlertClose = nil
-    CloseNUI()
     if fn then fn() end
     cb('ok')
 end)
